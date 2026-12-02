@@ -5313,6 +5313,7 @@ static void jitStateLogic(J9JITConfig *jitConfig, TR::CompilationInfo *compInfo,
                 compInfo->_intervalStats._numRecompilationsInInterval, compInfo->getMethodQueueSize(),
                 persistentInfo->isClassLoadingPhase() ? "ON" : "OFF", avgJvmCpuUtil);
         }
+        /*
         if (TR::Options::getCmdLineOptions()->getOption(TR_EnablePatchableJProfiling)) {
             TR_JProfilerThreadsDispatcher *dispatcher = ((TR_JitPrivateConfig *)(jitConfig->privateConfig))->jProfilerThreadsDispatcher;
             if (dispatcher != NULL && dispatcher->getIsInitialized()) {
@@ -5339,7 +5340,46 @@ static void jitStateLogic(J9JITConfig *jitConfig, TR::CompilationInfo *compInfo,
                     }
                 }
             }
+        }*/
+        if (TR::Options::getCmdLineOptions()->getOption(TR_EnablePatchableJProfiling)) {
+            TR_JProfilerThreadsDispatcher *dispatcher = ((TR_JitPrivateConfig *)(jitConfig->privateConfig))->jProfilerThreadsDispatcher;
+            if (dispatcher != NULL && dispatcher->getIsInitialized()) {
+                if (oldState != newState) {
+                    if (newState == STARTUP_STATE || newState == IDLE_STATE) {
+                        // We are starting up and classes are being loaded.
+                        // Do not put recompilation methods to queue
+                        // Do not run jProfiler thread to do any analysis or patching
+                        dispatcher->enableAnalysisWork(false);
+                        dispatcher->setAnalysisThreadSleepTime(TR::Options::_patchableJProfilingIdlePhaseSleepTime);
+                        TR_BlockFrequencyInfo::disableJProfilingRecompTrigger();
+                    } else (newState == RAMPUP_STATE) {
+                        // If we moved from steady_state / deepsteady state,
+                        // It could be that the recompilation trigger from JProfiling
+                        // Have added methods for recompilation so we have large queue
+                        // If it was from the STARTUP State, this is the phase where we are
+                        // doing a lot of first time compiles.
+                        dispatcher->enableAnalysisWork(true);
+                        dispatcher->setAnalysisThreadSleepTime(TR::Options::_patchableJProfilingActivePhaseSleepTime);
+                        if (oldState == STEADY_STATE)
+                            dispatcher->wakeUpAnalysisThread();
+                        TR_BlockFrequencyInfo::disableJProfilingRecompTrigger();
+                    } else (newState == STEADY_STATE) {
+                        // We are in steady state, so now enable the analysis and recompilation
+                        dispatcher->enableAnalysisWork(true);
+                        dispatcher->setAnalysisThreadSleepTime(TR::Options::_patchableJProfilingSteadyPhaseSleepTime);
+                        TR_BlockFrequencyInfo::enableJProfilingRecompTrigger();
+                        if (oldState != RAMPUP_STATE)
+                            dispatcher->wakeUpAnalysisThread();
+                    } else {
+                        // MUST BE DEEPSTEADY_STATE
+                        dispatcher->enableAnalysisWork(false);
+                        dispatcher->setAnalysisThreadSleepTime(TR::Options::_patchableJProfilingActivePhaseSleepTime);
+                        TR_BlockFrequencyInfo::disableJProfilingRecompTrigger();
+                    }
+                }
+            }
         }
+
         // Turn on/off profiling in the jit
         if (!TR::Options::getCmdLineOptions()->getOption(TR_DisableSamplingJProfiling)) {
             int32_t newProfilingValue = -1;
