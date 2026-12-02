@@ -546,7 +546,9 @@ public:
     static uint32_t _patchableJProfAnalysisListSize;
     static uint32_t _patchableJProfNumberOfPools;
     static uint32_t _analysisThreadSleepTime;
-
+    static uint32_t _patchableJProfilingActivePhaseSleepTime;
+    static uint32_t _patchableJProfilingSteadyPhaseSleepTime;
+    static uint32_t _patchableJProfilingIdlePhaseSleepTime;
     static bool _aggressiveLockReservation;
 
     static bool _xrsSync;

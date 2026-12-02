@@ -275,6 +275,9 @@ uint32_t J9::Options::_numOfJProfilerThreads = 1;
 uint32_t J9::Options::_patchableJProfNumberOfPools = 64;
 uint32_t J9::Options::_analysisThreadSleepTime = 120000;
 uint32_t J9::Options::_patchableJProfAnalysisListSize = 512;
+uint32_t J9::Options::_patchableJProfilingActivePhaseSleepTime = 200;
+uint32_t J9::Options::_patchableJProfilingSteadyPhaseSleepTime = 1000;
+uint32_t J9::Options::_patchableJProfilingIdlePhaseSleepTime = 120000;
 
 // These numbers are cast into floats divided by 10000
 uint32_t J9::Options::_hwprofilerWarmOptLevelThreshold = 1; // 0.0001
@@ -1253,6 +1256,12 @@ TR::OptionTable OMR::Options::_feOptions[] = {
     { "patchableJProfAnalysisListSize=",
      "O<nnn<\tNumber of the methods that can at a time collect profiling", TR::Options::setStaticNumeric, (intptr_t)&TR::Options::_patchableJProfAnalysisListSize, 0, "F%d",
      NOT_IN_SUBSET },
+    { "patchableJProfilingActivePhaseSleepTime=",
+     "O<nnn<\tCutoff age in milliseconds for method to be patched to disable JProfiling", TR::Options::setStaticNumeric, (intptr_t)&TR::Options::_patchableJProfilingActivePhaseSleepTime, 0, "F%d",
+     NOT_IN_SUBSET },
+    { "patchableJProfilingIdlePhaseSleepTime=",
+     "O<nnn<\tCutoff age in milliseconds for method to be patched to disable JProfiling", TR::Options::setStaticNumeric, (intptr_t)&TR::Options::_patchableJProfilingIdlePhaseSleepTime, 0, "F%d",
+     NOT_IN_SUBSET },
     { "patchableJProfilingPatchingAgeCutOff=",
      "O<nnn<\tCutoff age in milliseconds for method to be patched to disable JProfiling", TR::Options::setStaticNumeric, (intptr_t)&TR::Options::_patchableJProfilingPatchingAgeCutOff, 0, "F%d",
      NOT_IN_SUBSET },
@@ -1267,6 +1276,9 @@ TR::OptionTable OMR::Options::_feOptions[] = {
      NOT_IN_SUBSET },
     { "patchableJProfilingRecompilationFreq=", "O<nnn<\tFrequency to queue up method for recompilation",
      TR::Options::setStaticNumeric, (intptr_t)&TR::Options::_patchableJProfilingRecompilationFreq, 0, "F%d",
+     NOT_IN_SUBSET },
+    { "patchableJProfilingSteadyPhaseSleepTime=",
+     "O<nnn<\tCutoff age in milliseconds for method to be patched to disable JProfiling", TR::Options::setStaticNumeric, (intptr_t)&TR::Options::_patchableJProfilingSteadyPhaseSleepTime, 0, "F%d",
      NOT_IN_SUBSET },
     { "patchableJProfNumberOfPools=",
      "O<nnn<\tNumber of the pools to create to hold profiling method list", TR::Options::setStaticNumeric, (intptr_t)&TR::Options::_patchableJProfNumberOfPools, 0, "F%d",
