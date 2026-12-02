@@ -5352,7 +5352,7 @@ static void jitStateLogic(J9JITConfig *jitConfig, TR::CompilationInfo *compInfo,
                         dispatcher->enableAnalysisWork(false);
                         dispatcher->setAnalysisThreadSleepTime(TR::Options::_patchableJProfilingIdlePhaseSleepTime);
                         TR_BlockFrequencyInfo::disableJProfilingRecompTrigger();
-                    } else (newState == RAMPUP_STATE) {
+                    } else if (newState == RAMPUP_STATE) {
                         // If we moved from steady_state / deepsteady state,
                         // It could be that the recompilation trigger from JProfiling
                         // Have added methods for recompilation so we have large queue
@@ -5363,7 +5363,7 @@ static void jitStateLogic(J9JITConfig *jitConfig, TR::CompilationInfo *compInfo,
                         if (oldState == STEADY_STATE)
                             dispatcher->wakeUpAnalysisThread();
                         TR_BlockFrequencyInfo::disableJProfilingRecompTrigger();
-                    } else (newState == STEADY_STATE) {
+                    } else if (newState == STEADY_STATE) {
                         // We are in steady state, so now enable the analysis and recompilation
                         dispatcher->enableAnalysisWork(true);
                         dispatcher->setAnalysisThreadSleepTime(TR::Options::_patchableJProfilingSteadyPhaseSleepTime);
