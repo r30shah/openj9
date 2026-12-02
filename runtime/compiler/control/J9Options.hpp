@@ -549,6 +549,7 @@ public:
     static uint32_t _patchableJProfilingActivePhaseSleepTime;
     static uint32_t _patchableJProfilingSteadyPhaseSleepTime;
     static uint32_t _patchableJProfilingIdlePhaseSleepTime;
+    static uint32_t _patchableJProfilignNumOfPoolsToProcessInSteady;
     static bool _aggressiveLockReservation;
 
     static bool _xrsSync;
