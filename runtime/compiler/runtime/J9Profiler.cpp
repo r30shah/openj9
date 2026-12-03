@@ -3290,8 +3290,8 @@ void TR_JProfilerAnalysisTask::performAnalysis(J9JITConfig *jitConfig, J9VMThrea
     }
     if (TR::Options::getVerboseOption(TR_VerboseProfiling)) {
         TR_VerboseLog::writeLineLocked(TR_Vlog_PROFILING,
-            "Enable Profiling list (Size = %d) processed, visitedMethods = %d, patchedMethods = %d ",
-            "methodQueuedForRecompiled = %d, methodAlreadyInRecompQueue = %d ",
+            "Enable Profiling list (Size = %d) processed, visitedMethods = %d, patchedMethods = %d "
+            "methodQueuedForRecompiled = %d, methodAlreadyInRecompQueue = %d "
             "failedRecompEntry = %d, permenantPatched = %d\n",
             enableProfilingMethodInfoList->_methodList.getSize(), visitedMethods, patchedMethods, methodQueuedForRecompiled, methodAlreadyInRecompQueue, failedRecompEntry, permenantPatched);
     }
