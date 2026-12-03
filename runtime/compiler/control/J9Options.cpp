@@ -278,7 +278,7 @@ uint32_t J9::Options::_patchableJProfAnalysisListSize = 512;
 uint32_t J9::Options::_patchableJProfilingActivePhaseSleepTime = 200;
 uint32_t J9::Options::_patchableJProfilingSteadyPhaseSleepTime = 1000;
 uint32_t J9::Options::_patchableJProfilingIdlePhaseSleepTime = 120000;
-uint32_t J9::Options::_patchableJProfilignNumOfPoolsToProcessInSteady = 1;
+uint32_t J9::Options::_patchableJProfilingNumOfPoolsToProcessInSteady = 1;
 
 // These numbers are cast into floats divided by 10000
 uint32_t J9::Options::_hwprofilerWarmOptLevelThreshold = 1; // 0.0001
@@ -1263,8 +1263,8 @@ TR::OptionTable OMR::Options::_feOptions[] = {
     { "patchableJProfilingIdlePhaseSleepTime=",
      "O<nnn<\tCutoff age in milliseconds for method to be patched to disable JProfiling", TR::Options::setStaticNumeric, (intptr_t)&TR::Options::_patchableJProfilingIdlePhaseSleepTime, 0, "F%d",
      NOT_IN_SUBSET },
-    { "patchableJProfilignNumOfPoolsToProcessInSteady=",
-     "O<nnn<\tCutoff age in milliseconds for method to be patched to disable JProfiling", TR::Options::setStaticNumeric, (intptr_t)&TR::Options::_patchableJProfilignNumOfPoolsToProcessInSteady, 0, "F%d",
+    { "patchableJProfilingNumOfPoolsToProcessInSteady=",
+     "O<nnn<\tCutoff age in milliseconds for method to be patched to disable JProfiling", TR::Options::setStaticNumeric, (intptr_t)&TR::Options::_patchableJProfilingNumOfPoolsToProcessInSteady, 0, "F%d",
      NOT_IN_SUBSET },
     { "patchableJProfilingPatchingAgeCutOff=",
      "O<nnn<\tCutoff age in milliseconds for method to be patched to disable JProfiling", TR::Options::setStaticNumeric, (intptr_t)&TR::Options::_patchableJProfilingPatchingAgeCutOff, 0, "F%d",
