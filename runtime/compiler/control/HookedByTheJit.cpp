@@ -5345,14 +5345,14 @@ static void jitStateLogic(J9JITConfig *jitConfig, TR::CompilationInfo *compInfo,
             TR_JProfilerThreadsDispatcher *dispatcher = ((TR_JitPrivateConfig *)(jitConfig->privateConfig))->jProfilerThreadsDispatcher;
             if (dispatcher != NULL && dispatcher->getIsInitialized()) {
                 if (oldState != newState) {
-                    if (newState == STARTUP_STATE || newState == IDLE_STATE) {
+                    if (newState == IDLE_STATE) {
                         // We are starting up and classes are being loaded.
                         // Do not put recompilation methods to queue
                         // Do not run jProfiler thread to do any analysis or patching
                         dispatcher->enableAnalysisWork(false);
                         dispatcher->setAnalysisThreadSleepTime(TR::Options::_patchableJProfilingIdlePhaseSleepTime);
                         TR_BlockFrequencyInfo::disableJProfilingRecompTrigger();
-                    } else if (newState == RAMPUP_STATE) {
+                    } else if (newState == RAMPUP_STATE || newState == STARTUP_STATE) {
                         // If we moved from steady_state / deepsteady state,
                         // It could be that the recompilation trigger from JProfiling
                         // Have added methods for recompilation so we have large queue
@@ -5360,7 +5360,7 @@ static void jitStateLogic(J9JITConfig *jitConfig, TR::CompilationInfo *compInfo,
                         // doing a lot of first time compiles.
                         dispatcher->enableAnalysisWork(true);
                         dispatcher->setAnalysisThreadSleepTime(TR::Options::_patchableJProfilingActivePhaseSleepTime);
-                        if (oldState == STEADY_STATE)
+                        if (oldState == IDLE_STATE || oldState == DEEPSTEADY_STATE)
                             dispatcher->wakeUpAnalysisThread();
                         TR_BlockFrequencyInfo::disableJProfilingRecompTrigger();
                     } else if (newState == STEADY_STATE) {
@@ -5368,7 +5368,7 @@ static void jitStateLogic(J9JITConfig *jitConfig, TR::CompilationInfo *compInfo,
                         dispatcher->enableAnalysisWork(true);
                         dispatcher->setAnalysisThreadSleepTime(TR::Options::_patchableJProfilingSteadyPhaseSleepTime);
                         TR_BlockFrequencyInfo::enableJProfilingRecompTrigger();
-                        if (oldState != RAMPUP_STATE)
+                        if (oldState == IDLE_STATE || oldState == DEEPSTEADY_STATE)
                             dispatcher->wakeUpAnalysisThread();
                     } else {
                         // MUST BE DEEPSTEADY_STATE
