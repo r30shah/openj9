@@ -3151,6 +3151,7 @@ void TR_JProfilerAnalysisTask::performAnalysis(J9JITConfig *jitConfig, J9VMThrea
         int32_t patchedMethods = 0;
         int32_t methodQueuedForRecompiled = 0;
         int32_t methodAlreadyInRecompQueue = 0;
+        int32_t inActiveMethods = 0;
         while (current != NULL && visitedMethods < profilingMethodInfoList->numberOfPatchedMethods) {
             TR_PersistentProfileInfo *next = current->getNext();
             TR_PersistentProfileInfo *nextPrev = current;
@@ -3196,7 +3197,7 @@ void TR_JProfilerAnalysisTask::performAnalysis(J9JITConfig *jitConfig, J9VMThrea
                 // Method is not active, it may have been recompiled / redefined. Remove it from the list and continue.
                 removeProfilingInfoFromListOfActiveProfilingInfo(profilingMethodInfoList, prev, current);
                 nextPrev = prev;
-                methodAlreadyInRecompQueue++;
+                inActiveMethods++;
             }
         current = next;
         prev = nextPrev;
@@ -3206,9 +3207,9 @@ void TR_JProfilerAnalysisTask::performAnalysis(J9JITConfig *jitConfig, J9VMThrea
         if (TR::Options::getVerboseOption(TR_VerboseProfiling)) {
             TR_VerboseLog::writeLineLocked(TR_Vlog_PROFILING,
                 "Disable Profiling list processed, visitedMethods = %d, patchedMethods = %d "
-                "methodQueuedForRecompiled = %d, methodAlreadyInRecompQueue = %d\n",
-                visitedMethods, patchedMethods, methodQueuedForRecompiled, methodAlreadyInRecompQueue);
-    }
+                "methodQueuedForRecompiled = %d, methodAlreadyInRecompQueue = %d, inActiveMethods = %d\n",
+                visitedMethods, patchedMethods, methodQueuedForRecompiled, methodAlreadyInRecompQueue, inActiveMethods);
+        }
     }
     // Now going through the list to enable the profiling info.
     ProfilingMethodInfo *enableProfilingMethodInfoList = _arrayOfProfilingMethodInfo[_indexOfActivelyCollectingProfilingGroup];
@@ -3289,10 +3290,11 @@ void TR_JProfilerAnalysisTask::performAnalysis(J9JITConfig *jitConfig, J9VMThrea
     }
     if (TR::Options::getVerboseOption(TR_VerboseProfiling)) {
         TR_VerboseLog::writeLineLocked(TR_Vlog_PROFILING,
-            "Enable Profiling list processed, visitedMethods = %d, patchedMethods = %d "
+            "Enable Profiling list processed, visitedMethods = %d, patchedMethods = %d ",
             "methodQueuedForRecompiled = %d, methodAlreadyInRecompQueue = %d ",
             "failedRecompEntry = %d, permenantPatched = %d\n",
             visitedMethods, patchedMethods, methodQueuedForRecompiled, methodAlreadyInRecompQueue, failedRecompEntry, permenantPatched);
+    }
     enableProfilingMethodInfoList->numberOfPatchedMethods = visitedMethods;
 }
 
@@ -3384,7 +3386,7 @@ void TR_JProfilerThreadsDispatcher::analysisThreadEntryPoint(J9JavaVM *javaVM, u
     // We do not create worker threads currently in tuning.
     J9VMThread *jProfilerMainThread = getJProfilerVMThread(threadID);
     TR_J9VMBase *fe = TR_J9VMBase::get(javaVM->jitConfig, jProfilerMainThread);
-    _jProfThreadCPU = new PERSISTENT_NEW CpuSelfThreadUtilization(fe->getPersistentInfo(), javaVM->jitConfig, 490000000, threadID);
+    _jProfThreadCPU = new (PERSISTENT_NEW) CpuSelfThreadUtilization(fe->getPersistentInfo(), javaVM->jitConfig, 490000000, threadID);
     while (stateTable[threadID] == Run) {
         analysisActive = false;
         j9thread_sleep_interruptable(_analysisThreadSleepTime, 0);
@@ -3400,6 +3402,15 @@ void TR_JProfilerThreadsDispatcher::analysisThreadEntryPoint(J9JavaVM *javaVM, u
             && TR::Options::getVerboseOption(TR_VerboseProfiling)) {
                 _jProfThreadCPU->printInfoToVlog();
         }
+    }
+    // Before cleaning up thread, update Thread CPU and clean-up
+    if (_jProfThreadCPU->update() && _jProfThreadCPU->isFunctional()
+        && TR::Options::getVerboseOption(TR_VerboseProfiling)) {
+            _jProfThreadCPU->printInfoToVlog();
+    }
+    if (_jProfThreadCPU) {
+        CpuSelfThreadUtilization::jitPersistentFree(_jProfThreadCPU);
+        _jProfThreadCPU = NULL;
     }
     cleanUpThread(javaVM, threadID);
 }
