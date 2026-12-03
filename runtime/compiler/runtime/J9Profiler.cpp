@@ -3266,7 +3266,7 @@ void TR_JProfilerAnalysisTask::performAnalysis(J9JITConfig *jitConfig, J9VMThrea
                     }
                 }
                 if (shouldPatchToEnableProfiling) {
-                    if (current->getNumberOfTimesPatched() > 2) {
+                    if (current->getNumberOfTimesPatched() > TR::Options::_patchableJProfNumberOfVisitsForFinalPatch) {
                         removeProfilingInfoFromListOfActiveProfilingInfo(enableProfilingMethodInfoList, prev, current);
                         nextPrev = prev;
                         permenantPatched++;
