@@ -27,6 +27,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "env/FrontEnd.hpp"
+#include "env/CpuUtilization.hpp"
 #include "compile/Compilation.hpp"
 #include "env/TRMemory.hpp"
 #include "env/jittypes.h"
@@ -1595,5 +1596,11 @@ private:
     uint32_t _totalThreadCountForSynchronization;
 
     uint32_t _totalExclusivePatchPhase;
+
+    // TODO: Currently this one is implemented only for main thread.
+    // Final design should have array of Thread Utilization to
+    // Include the worker threads as well.
+    CpuSelfThreadUtilization *_jProfThreadCPU;
+
 };
 #endif
