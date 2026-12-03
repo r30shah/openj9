@@ -273,6 +273,7 @@ uint32_t J9::Options::_patchableJProfilingPatchingAgeCutOff = 50000;
 uint32_t J9::Options::_numOfMethodsToTriggerPatching = 10000;
 uint32_t J9::Options::_numOfJProfilerThreads = 1;
 uint32_t J9::Options::_patchableJProfNumberOfPools = 64;
+uint32_t J9::Options::_patchableJProfNumberOfVisitsForFinalPatch = 2;
 uint32_t J9::Options::_analysisThreadSleepTime = 120000;
 uint32_t J9::Options::_patchableJProfAnalysisListSize = 512;
 uint32_t J9::Options::_patchableJProfilingActivePhaseSleepTime = 200;
@@ -1286,6 +1287,9 @@ TR::OptionTable OMR::Options::_feOptions[] = {
      NOT_IN_SUBSET },
     { "patchableJProfNumberOfPools=",
      "O<nnn<\tNumber of the pools to create to hold profiling method list", TR::Options::setStaticNumeric, (intptr_t)&TR::Options::_patchableJProfNumberOfPools, 0, "F%d",
+     NOT_IN_SUBSET },
+    { "patchableJProfNumberOfVisitsForFinalPatch=",
+     "O<nnn<\tNumber of the pools to create to hold profiling method list", TR::Options::setStaticNumeric, (intptr_t)&TR::Options::_patchableJProfNumberOfVisitsForFinalPatch, 0, "F%d",
      NOT_IN_SUBSET },
     { "profileAllTheTime=", "R<nnn>\tInterpreter profiling will be on all the time", TR::Options::setStaticNumeric,
      (intptr_t)&TR::Options::_profileAllTheTime, 0, "F%d", NOT_IN_SUBSET },
