@@ -3206,9 +3206,9 @@ void TR_JProfilerAnalysisTask::performAnalysis(J9JITConfig *jitConfig, J9VMThrea
         profilingMethodInfoList->numberOfPatchedMethods = 0;
         if (TR::Options::getVerboseOption(TR_VerboseProfiling)) {
             TR_VerboseLog::writeLineLocked(TR_Vlog_PROFILING,
-                "Disable Profiling list processed, visitedMethods = %d, patchedMethods = %d "
+                "Disable Profiling list (Size = %d) processed, visitedMethods = %d, patchedMethods = %d "
                 "methodQueuedForRecompiled = %d, methodAlreadyInRecompQueue = %d, inActiveMethods = %d\n",
-                visitedMethods, patchedMethods, methodQueuedForRecompiled, methodAlreadyInRecompQueue, inActiveMethods);
+                profilingMethodInfoList->_methodList.getSize(), visitedMethods, patchedMethods, methodQueuedForRecompiled, methodAlreadyInRecompQueue, inActiveMethods);
         }
     }
     // Now going through the list to enable the profiling info.
@@ -3290,10 +3290,10 @@ void TR_JProfilerAnalysisTask::performAnalysis(J9JITConfig *jitConfig, J9VMThrea
     }
     if (TR::Options::getVerboseOption(TR_VerboseProfiling)) {
         TR_VerboseLog::writeLineLocked(TR_Vlog_PROFILING,
-            "Enable Profiling list processed, visitedMethods = %d, patchedMethods = %d ",
+            "Enable Profiling list (Size = %d) processed, visitedMethods = %d, patchedMethods = %d ",
             "methodQueuedForRecompiled = %d, methodAlreadyInRecompQueue = %d ",
             "failedRecompEntry = %d, permenantPatched = %d\n",
-            visitedMethods, patchedMethods, methodQueuedForRecompiled, methodAlreadyInRecompQueue, failedRecompEntry, permenantPatched);
+            enableProfilingMethodInfoList->_methodList.getSize(), visitedMethods, patchedMethods, methodQueuedForRecompiled, methodAlreadyInRecompQueue, failedRecompEntry, permenantPatched);
     }
     enableProfilingMethodInfoList->numberOfPatchedMethods = visitedMethods;
 }
