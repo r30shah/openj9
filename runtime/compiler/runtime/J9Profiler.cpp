@@ -2867,7 +2867,7 @@ void TR_JProfBlockFrequencyCounterSites::compensate(TR_FrontEnd *vm, bool disabl
     // is already stored in the patch site second entry. _patchFlag zero means
     // data collection is ON, in that case update all the increment code with
     // NOP.
-    if (disableDataCollection && _patchFlag == 0) {
+    if (disableDataCollection) { // && _patchFlag == 0) {
         for (size_t i = 0; i < _patchSites->getSize(); i++) {
             uint8_t *cursor = _patchSites->getLocation(i);
             uint8_t instructionLength = *(uint8_t *)(_patchSites->getBumpInstructionPointer(i));
@@ -2891,7 +2891,7 @@ void TR_JProfBlockFrequencyCounterSites::compensate(TR_FrontEnd *vm, bool disabl
 #endif
             _patchFlag = 1;
         }
-    } else if (_patchFlag == 1) {
+    } else { // if (_patchFlag == 1) {
         for (size_t i = 0; i < _patchSites->getSize(); i++) {
             uint8_t *cursor = _patchSites->getLocation(i);
             uint8_t *bumpInstruction = _patchSites->getBumpInstructionPointer(i);
